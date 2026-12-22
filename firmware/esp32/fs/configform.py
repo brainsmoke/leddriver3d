@@ -25,6 +25,7 @@ class ConfigElem:
             self._caption = htmlencode(caption)
         else:
             self._caption = None
+        self.caption = caption
         self._update()
 
     # pre-calculate dynamically generated html
@@ -110,6 +111,9 @@ class ConfigGroup(ConfigElem):
 
     def __contains__(self, name):
         return name in self._dict
+
+    def items(self):
+        return tuple(self._list)
 
     def _lookup(self, path_list, ix):
         if len(path_list) <= ix or path_list[ix] not in self._dict:
@@ -323,6 +327,7 @@ class MultipleChoice(ConfigFormElem):
     def __init__(self, choices, getter, setter, caption=None):
         self.getter = getter
         self.setter = setter
+        self.choices = tuple(choices)
         self._choices_esc = tuple('<button name="value" value="{}"{{}} >{}</button>'.format(i, htmlencode(v)) for i,v in enumerate(choices))
         super().__init__(caption=caption)
         self._set_css_class('multiple_choice')

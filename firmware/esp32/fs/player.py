@@ -50,6 +50,13 @@ class Player:
         else:
             return self._ani[self._cur][0]
 
+    # like get_selected(), but also when turned off
+    def get_current(self):
+        return self._ani[self._cur][0]
+
+    def get_names(self):
+        return [ name for name, _ in self._ani ]
+
     def select(self, name):
         for i in range(len(self._ani)):
             if self._ani[i][0] == name:

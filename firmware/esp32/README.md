@@ -31,6 +31,20 @@ ctrl-d
 For spheres other than the default 'greatcircles', replace `tools/flash.sh` with 
 `tools/flash.sh <configuration>` (see: [[conf]](conf/)).
 
+## Home Assistant (optional)
+
+With an MQTT broker, the sphere shows up in Home Assistant by itself:
+
+```
+tools/micropython_screen.sh
+ctrl-c
+>>>setup_mqtt()
+(enter broker address, credentials & device name, will be stored in flash)
+ctrl-d
+```
+
+The connection is not encrypted.
+
 ## Build firmware
 
 ```bash

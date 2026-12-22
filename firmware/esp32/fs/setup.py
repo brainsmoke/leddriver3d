@@ -67,3 +67,21 @@ def failsafe_interactive():
     config.write_failsafe_conf(essid, password, ip, auto_fall_back)
 
 
+def mqtt_interactive():
+
+    host = query("mqtt broker (hostname or IP, '-' to disable)", default=config.mqtt_host)
+    if host in ('', '-'):
+        config.write_mqtt_conf(None, 1883, None, None, config.mqtt_name)
+        return
+
+    port = int(query("port", default=config.mqtt_port))
+    user = query("user ('-' for none)", default=config.mqtt_user)
+    password = None
+    if user in ('', '-'):
+        user = None
+    else:
+        password = query("password", default=config.mqtt_password)
+
+    name = query("device name in Home Assistant", default=config.mqtt_name)
+
+    config.write_mqtt_conf(host, port, user, password, name)

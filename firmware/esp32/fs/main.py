@@ -26,6 +26,10 @@ def failsafe():
     from setup import failsafe_interactive
     failsafe_interactive()
 
+def setup_mqtt():
+    from setup import mqtt_interactive
+    mqtt_interactive()
+
 wifi.connect(wait=False)
 
 leds = model.load()
@@ -150,9 +154,28 @@ if config.button_next:
 if config.button_previous:
     button(config.button_previous, on_down=player.previous, pull=machine.Pin.PULL_UP)
 
+mqtt_client = None
+
+def start_mqtt():
+    global mqtt_client
+    try:
+        from mqtt import MQTT
+        mqtt_client = MQTT(player, form, cur_animation)
+        mqtt_client.start()
+    except Exception as err:
+        from sys import print_exception
+        print ("Failed starting MQTT")
+        print_exception(err)
+
+def stop_mqtt():
+    if mqtt_client != None:
+        mqtt_client.stop()
+
 # normal mode
 try:
     server.start()
+    if config.mqtt_host != None and wifi.is_connected():
+        start_mqtt()
     gc.collect()
     if not wifi.fallback():
         if wifi.is_failsafe_configured():
@@ -161,6 +184,7 @@ try:
             wait_for_interrupt()
 
     print("[dropping to failsafe mode]")
+    stop_mqtt()
     csrf.invalidate_tokens()
     info = wifi.info()
     wifi.disconnect()
@@ -172,6 +196,7 @@ try:
     wifi.connect_ap(wait=True)
     wait_for_interrupt()
 finally:
+    stop_mqtt()
     player.stop()
     try:
         server.stop()
